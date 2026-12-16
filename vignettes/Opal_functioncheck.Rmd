@@ -22,18 +22,44 @@ devtools::build()
 mv ../../dsGeospatial_0.0.0.9000.tar.gz .
 
 # Build the custom Rock image.
+<<<<<<< HEAD
+docker build   --platform linux/amd64   -t ds-geospatial-rock:0.0.0.9000   .
+=======
 docker build   --platform linux/amd64   -t rock-grove:0.0.0.9000   .
+>>>>>>> 4324048a8ac962e0aacdfbb10db2c376560d8d5d
 docker compose up -d --force-recreate
 
 # Verify that the containers are running.
 docker ps
 
+<<<<<<< HEAD
+# If method not appearing in localserver
+# docker cp dsGeospatial_0.0.0.9000.tar.gz \
+docker-rock-geospatial-1:/tmp/
+
+# docker exec -u root -it docker-rock-geospatial-1 \
+R CMD INSTALL /tmp/dsGeospatial_0.0.0.9000.tar.gz
+
+
+# Verify 
+docker exec -it docker-rock-geospatial-1 R
+readLines(system.file("DATASHIELD", package = "dsGeospatial"))
+"groupglmerSLMADS2" %in% getNamespaceExports("dsGeospatial")
+
+#restart 
+docker restart docker-rock-geospatial-1
+=======
+>>>>>>> 4324048a8ac962e0aacdfbb10db2c376560d8d5d
 ```
 
 ## Configure Opal:
 ```{r}
 # 1. Open http://localhost:8880.
+<<<<<<< HEAD
+# 2. Navigate to Administration → Apps and register the Rock host. http://rock-geospatial:8085
+=======
 # 2. Navigate to Administration → Apps and register the Rock host. http://rock-grove:8085
+>>>>>>> 4324048a8ac962e0aacdfbb10db2c376560d8d5d
 # 3. Navigate to Administration → R and verify the profile.
 # 4. Navigate to Administration → DataSHIELD and activate/initialise the profile.
 
@@ -63,6 +89,10 @@ cm_lsoa_sf <- boundr::bounds(
   lookup_year = 2011, # can be either 2011 or 2021
   opts = boundr::boundr_options(resolution = "BFC")
 )
+
+
+# cm_lsoa_sf <- readRDS("cm_lsoa_sf.rds") #code above doesn't seem to work , authentication required 
+# library(sf)
 
 liverpool_sf <- cm_lsoa_sf |>
   dplyr::filter(lad22nm %in% "Liverpool")
@@ -231,32 +261,23 @@ library(dsGeospatialClient)
 names_region <- list(c("Liverpool", "Sefton"), c("Liverpool"))
 
 ds.summarystat(x = "D$has_asthma", y = "D$lsoa11cd", 
-               type='combine', do.checks=FALSE, 
+               type='combe', do.checks=FALSE, 
                draw.plot = TRUE, names_region = names_region, 
                metric = "Mean", datasources=conns)
-ds.summarystat(x = "D$has_asthma", y = "D$lsoa11cd", 
-               type='combine', do.checks=FALSE, 
-               draw.plot = TRUE, names_region = names_region, 
-               metric = "SD", datasources=conns)
-ds.summarystat(x = "D$distance_local_greenspace", y = "D$lsoa11cd", 
-               type='combine', do.checks=FALSE, 
-               draw.plot = TRUE, names_region = names_region, 
-               metric = "5th_Quantile", datasources=conns)
 ```
 
 
 ```{r}
 
 ds.groupcor(x = "D$has_asthma", y = "D$distance_local_greenspace", 
-            index = "D$lsoa11cd", datasources = conns, type = "combine", 
-            names_region = list("Liverpool"))
+            index = "D$lsoa11cd", datasources = conns, type = "split", 
+            names_region = names_region)
 ```
-
 
 ```{r}
 ds.chisqr(rvar="D$sex", cvar="D$has_asthma", stvar="D$lsoa11cd", 
           exclude=NULL,	useNA ="no", suppress.chisq.warnings=FALSE,
-          datasources=conns, names_region = "Liverpool",
+          datasources=NULL, names_region = "Liverpool",
           force.nfilter=NULL, split = FALSE, draw.plot = TRUE)
 ```
 
@@ -265,9 +286,25 @@ To upload the Merseyside demonstration data to your local Opal instance, follow 
 1. Clone the Merseyside Demo repository https://github.com/Healthy-Urban-Places/Merseyside-Demo-National-Grid/tree/main
 
 
+<<<<<<< HEAD
+Open 99_upload_data_to_opal.R and modify the following sections to match your local Opal configuration.
+Step 2.1: Configure Opal settings (lines 21–25)
+Update the Opal settings to point to your local Docker environment:
+```{r}
+## 1.2 Opal settings ----
+# opal_url <- "http://localhost:8880"
+# project <- "GROVE"
+# user <- "administrator" # for testing purposes
+# opal_resource_url <- "http://opal:8080"
+```
+
+Step 2.2: Configure the DataSHIELD connection (lines 155–166)
+Update the connection parameters to use your local Opal instance and the ds-geospatial profile:
+=======
 
 Step 2.2: Configure the DataSHIELD connection (lines 155–166)
 Update the connection parameters to use your local Opal instance and the `grove` profile:
+>>>>>>> 4324048a8ac962e0aacdfbb10db2c376560d8d5d
 
 ```{r}
 ## 2.1 Connect ----
@@ -281,11 +318,11 @@ builder$append(
   user = "administrator",
   password = "password",
   driver = "OpalDriver",
-  profile = "grove"
+  profile = "ds-geospatial"
 )
 ```
 
-Ensure that your Docker containers are running and that the `grove` profile 
+Ensure that your Docker containers are running and that the ds-geospatial profile 
 has been activated and initialised in Opal.Then execute the script from R:
 
 ```{r}
@@ -341,4 +378,7 @@ ds.splm(formula = obesity_qof_2024_25 ~ dist_food_fastfood,
 ```{r}
 ds.weigen(x = "cells_object", datasources=conns)
 
+
 ```
+
+
