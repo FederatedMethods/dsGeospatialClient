@@ -209,6 +209,7 @@ ds.summarystat <- function(
   calltext <- paste0("MeanSdGpDS(", x, ",", y, ")")
   output <- DSI::datashield.aggregate(datasources, as.symbol(calltext))
   numsources <- length(output)
+  
 
   lsoa_names <- lapply(output, function(x) names(x$Mean_gp))
 
@@ -238,6 +239,7 @@ ds.summarystat <- function(
   # check if list and all elements are character
 
   if (
+    draw.plot &&
     is.list(names_region) &&
       length(names_region) > 0 &&
       all(is.character(unlist(names_region)))
@@ -308,7 +310,18 @@ ds.summarystat <- function(
       }
     }
 
-    shape_list <- lapply(names_region, function(region) {
+# NEW: Check whether boundr is available
+if (!requireNamespace("boundr", quietly = TRUE)) {
+  warning(
+    "Package 'boundr' is unavailable. Returning summary statistics."
+  )
+  draw.plot <- FALSE
+  names_region.valid <- FALSE
+} else {
+  
+  # MODIFIED: Handle boundary retrieval errors
+  shape_list <- tryCatch(
+    lapply(names_region, function(region) {
       boundr::bounds(
         "lsoa",
         within_level = "lad",
@@ -317,7 +330,23 @@ ds.summarystat <- function(
         opts = boundr::boundr_options(resolution = "BFC")
       ) |>
         dplyr::select(lsoa11cd, geometry)
-    })
+    }),
+    error = function(e) {
+      warning(
+        "Boundary retrieval failed: ",
+        conditionMessage(e),
+        ". Returning summary statistics."
+      )
+      NULL
+    }
+  )
+  
+  # NEW: Disable plotting if boundary retrieval fails
+  if (is.null(shape_list)) {
+    draw.plot <- FALSE
+    names_region.valid <- FALSE
+  }
+}
     q.names <- c(
       "5th_Quantile",
       "10th_Quantile",
@@ -343,7 +372,7 @@ ds.summarystat <- function(
         )
       }
     }
-  } else {
+  } else if (draw.plot) {
     warning("invalid region names/format, returning the whole table")
     draw.plot = FALSE
     names_region.valid = FALSE

@@ -40,6 +40,9 @@
 #'
 #' logindata <- builder$build()
 #' conns <- DSI::datashield.login(logins = logindata)
+#' 
+#' project <- "GROVE"
+#' 
 #' DSI::datashield.assign.resource(
 #' conns,
 #' symbol = "cells",
