@@ -101,7 +101,7 @@ matrix \code{D}.
 \seealso{
 \code{plotSpatialDS()}
 ds.plotSpatial(
-D = "D",
+D = "D_object",
 study = "study_object",
 mapping = "mapping_object",
 pos = "pos_object",
