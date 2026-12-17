@@ -167,7 +167,6 @@ ds.spatialPlot <- function(
     ymax, ")"
   )
   
-  
   output <- DSI::datashield.aggregate(datasources, as.symbol(calltext))
   
   basemap <- output[[1]]$basemap

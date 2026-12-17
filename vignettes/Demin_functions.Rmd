@@ -1,0 +1,183 @@
+---
+title: "Demin_functions"
+output: github_document
+date: "2026-12-17"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Upload gridded Data to Your Local Opal Instance
+To upload the Merseyside demonstration data to your local Opal instance, follow the steps below.
+1. Clone the Merseyside Demo repository https://github.com/Healthy-Urban-Places/Merseyside-Demo-National-Grid/tree/main
+2. Source 99_upload_data_to_opal.R , do this once, next time to login and assign 
+resources just execute lines after line 186 (https://github.com/Healthy-Urban-Places/Merseyside-Demo-National-Grid/blob/main/99_upload_data_to_opal.R#L186) 
+
+## Verify the uploaded data
+Once the script finishes:
+1. Open your local Opal instance.
+2. Log in using your Opal credentials.
+3. Navigate to Projects → GROVE.
+4. Verify that the expected tables and resources have been created.
+
+## Run functions 
+```{r}
+ds.moransI(
+  x = "obesity_qof_2024_25",
+  listw = "W_band800",
+  nsim = 199,
+  datasources = conns
+)
+```
+
+```{r}
+
+ds.lagsarlm(obesity_qof_2024_25 ~ dist_food_fastfood + obesity_qof_2023_24,
+            data = "cells_object", listw = "W_band800", datasources = conns)
+
+```
+
+
+```{r}
+ds.lmSLX(obesity_qof_2024_25 ~ dist_food_fastfood + obesity_qof_2023_24,
+            data = "cells_object", listw = "W_band800", datasources = conns)
+```
+
+
+```{r}
+ds.gwrbasic(obesity_qof_2024_25 ~ dist_food_fastfood, 
+            data = "cells_object", dMat = NULL, datasources= conns)
+
+```
+
+```{r}
+ds.conleyreg(formula = obesity_qof_2024_25 ~ dist_food_fastfood,
+             data = "cells_object", dist_cutoff = 1000, datasources = conns)
+```
+
+```{r}
+ds.splm(formula = obesity_qof_2024_25 ~ dist_food_fastfood,
+        data = "cells_object", datasources = conns)
+```
+
+```{r}
+ds.weigen(x = "cells_object", datasources=conns)
+
+
+```
+
+```{r}
+ds.spatialPlot(
+  D = "D_object",
+  study = "study1_object",
+  mapping = "mapping_object",
+  pos = "pos_object",
+  basemap = "basemap_object",
+  area = "east",
+  case_var = "case",
+  h = 800,
+  statistic = "risk",
+  shape = "surface",
+  min_count = 5,
+  xmin = 334000,
+  ymin = 388500,
+  xmax = 339000,
+  ymax = 393500,
+  datasources = conns
+)
+```
+
+
+
+
+```{r}
+ds.spatialPlot(
+  D = "D_object",
+  study = "study1_object",
+  mapping = "mapping_object",
+  pos = "pos_object",
+  basemap = "basemap_object",
+  area = "east",
+  case_var = "case",
+  h = 800,
+  statistic = "status",
+  shape = "point",
+  min_count = 5,
+  xmin = 334000,
+  ymin = 388500,
+  xmax = 339000,
+  ymax = 393500,
+  datasources = conns
+)
+
+
+ds.spatialPlot(
+  D = "D_object",
+  study = "study1_object",
+  mapping = "mapping_object",
+  pos = "pos_object",
+  basemap = "basemap_object",
+  area = "east",
+  case_var = "case",
+  h = 800,
+  statistic = "risk",
+  shape = "surface",
+  min_count = 5,
+  xmin = 334000,
+  ymin = 388500,
+  xmax = 339000,
+  ymax = 393500,
+  datasources = conns
+)
+
+
+
+
+
+ds.spatialPlot(
+  D = "D_object",
+  study = "study1_object",
+  mapping = "mapping_object",
+  pos = "pos_object",
+  basemap = "basemap_object",
+  area = "east",
+  case_var = "case",
+  h = 800,
+  statistic = "risk",
+  shape = "surface",
+  min_count = 5,
+  xmin = 334000,
+  ymin = 388500,
+  xmax = 339000,
+  ymax = 393500,
+  datasources = conns
+)
+
+
+
+
+ds.spatialPlot(
+  D = "D_object",
+  study = "study1_object",
+  mapping = "mapping_object",
+  pos = "pos_object",
+  basemap = "basemap_object",
+  area = "east",
+  case_var = "case",
+  h = 800,
+  statistic = "risk",
+  shape = "surface",
+  min_count = 5,
+  xmin = 334000,
+  ymin = 388500,
+  xmax = 339000,
+  ymax = 393500,
+  datasources = conns
+)
+
+
+
+
+
+```

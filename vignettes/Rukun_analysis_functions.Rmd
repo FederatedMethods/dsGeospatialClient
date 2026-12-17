@@ -273,6 +273,9 @@ ds.colnames("D", conns)
 
 ## Test functions 
 
+## 1.Study population characteristics
+
+
 ```{r, include=FALSE}
 # set directory to cloned dsGeospatialClient, for local boundary file to work
 library(dsGeospatialClient)
@@ -326,6 +329,26 @@ print(combined_chisqr)
 
 ```
 
+## 2. Effect of distance to greenspace
 
+#### Is greenspace distance associated with asthma?
 
+This is a function from dsbase.
+
+```{r, include=FALSE}
+
+result <- ds.groupglm(
+    formula = has_asthma ~ distance_local_greenspace,
+    data = "D",
+    family = "binomial",
+    index = "lsoa11cd",
+    datasources = conns
+)
+
+```
+
+```{r}
+# coeff for one lsoa
+result[[1]]$coefficients
+```
 

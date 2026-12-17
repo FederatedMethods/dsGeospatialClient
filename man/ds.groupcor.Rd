@@ -46,7 +46,7 @@ For \code{type = "split"}, one list element per datasource is
 expected. The function signature defaults to \code{"Liverpool"},
 but a list must be supplied to pass input validation.}
 
-\item{draw.plot}{Logical. If \code{TRUE} (default), returns a
+\item{draw.plot}{Logical. If \code{FALSE} (default), returns a
 choropleth map of correlation coefficients. If \code{FALSE},
 returns a data frame containing the calculated correlations.}
 }

@@ -15,7 +15,7 @@ ds.chisqr(
   force.nfilter = NULL,
   names_region = NULL,
   split = TRUE,
-  draw.plot = TRUE
+  draw.plot = FALSE
 )
 }
 \arguments{
@@ -73,7 +73,7 @@ are calculated separately for each datasource. If \code{FALSE},
 contingency-table counts are combined across datasources
 before calculating the tests.}
 
-\item{draw.plot}{Logical. If \code{TRUE} (default) and valid
+\item{draw.plot}{Logical. If \code{FALSE} (default) and valid
 \code{names_region} values are supplied, returns a choropleth
 map of the chi-squared statistics. If \code{FALSE}, returns
 the results as a data frame.
