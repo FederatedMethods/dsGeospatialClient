@@ -87,7 +87,7 @@ cm_lsoa_sf <- boundr::bounds(
 )
 
 
-# cm_lsoa_sf <- readRDS("cm_lsoa_sf.rds") #code above doesn't seem to work , authentication required 
+# cm_lsoa_sf <- readRDS("cm_lsoa_sf.rds") # boundr package doesn't seem to work , authentication required 
 # library(sf)
 
 liverpool_sf <- cm_lsoa_sf |>
@@ -281,10 +281,10 @@ ds.groupcor(x = "D$has_asthma", y = "D$distance_local_greenspace",
 ```
 
 ```{r}
-ds.chisqr(rvar="D$sex", cvar="D$has_asthma", stvar="D$lsoa11cd", 
-          exclude=NULL,	useNA ="no", suppress.chisq.warnings=FALSE,
-          datasources=NULL, names_region = "Liverpool",
-          force.nfilter=NULL, split = FALSE, draw.plot = TRUE)
+ds.chisqr(rvar = "D$sex", cvar = "D$has_asthma", stvar = "D$lsoa11cd",
+  names_region = "Liverpool", split = FALSE, draw.plot = TRUE, datasources = conns
+)
+
 ```
 
 ## Upload gridded Data to Your Local Opal Instance

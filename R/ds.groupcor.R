@@ -80,7 +80,7 @@
 #'   expected. The function signature defaults to \code{"Liverpool"},
 #'   but a list must be supplied to pass input validation.
 #'
-#' @param draw.plot Logical. If \code{TRUE} (default), returns a
+#' @param draw.plot Logical. If \code{FALSE} (default), returns a
 #'   choropleth map of correlation coefficients. If \code{FALSE},
 #'   returns a data frame containing the calculated correlations.
 #'
@@ -239,14 +239,24 @@ ds.groupcor <- function(
     warning("Invalide 'type' argument. Defaulting to type 'combine'")
     type <- "combine"
   }
-  if (!is.list(names_region)) {
+  if (draw.plot && !is.list(names_region)) {
     stop("provide names_region as a list")
   }
   plot_matrix <- list()
   split <- type == 'split'
   numsources <- length(datasources)
-
+  # ADDED
+  if (split && numsources == 1) {
+    
+    warning(
+      "type 'split' expects more than one datasource; defaulting to 'combine'"
+    )
+    
+    split <- FALSE
+    type <- "combine"
+  }
   if (
+    draw.plot &&  
     is.list(names_region) &&
       length(names_region) > 0 &&
       all(is.character(unlist(names_region)))
@@ -315,27 +325,70 @@ ds.groupcor <- function(
       }
     }
 
-    shape_list <- lapply(names_region, function(region) {
-      boundr::bounds(
-        "lsoa",
-        within_level = "lad",
-        within_names = region,
-        lookup_year = 2011,
-        opts = boundr::boundr_options(resolution = "BFC")
-      ) |>
-        dplyr::select(lsoa11cd, geometry)
-    })
-  } else {
+    # CHANGED
+    if (!requireNamespace("boundr", quietly = TRUE)) {
+      
+      warning(
+        "Package 'boundr' is unavailable. Returning results without plotting.",
+        call. = FALSE
+      )
+      
+      draw.plot <- FALSE
+      names_region.valid <- FALSE
+      
+    } else {
+      
+      shape_list <- tryCatch({
+        
+        lapply(names_region, function(region) {
+          
+          boundr::bounds(
+            "lsoa",
+            within_level = "lad",
+            within_names = region,
+            lookup_year = 2011,
+            opts = boundr::boundr_options(resolution = "BFC")
+          ) |>
+            dplyr::select(lsoa11cd, geometry)
+          
+        })
+        
+      }, error = function(e) {
+        
+        warning(
+          paste0(
+            "Unable to retrieve geographical boundaries. ",
+            "Returning results without plotting. ",
+            conditionMessage(e)
+          ),
+          call. = FALSE
+        )
+        
+        NULL
+      })
+      
+      if (is.null(shape_list)) {
+        draw.plot <- FALSE
+        names_region.valid <- FALSE
+      }
+    }
+    
+  } else if (draw.plot) {  # CHANGED
+    
     warning("invalid region names/format, returning the whole table")
-    draw.plot = FALSE
-    names_region.valid = FALSE
+    draw.plot <- FALSE
+    names_region.valid <- FALSE
+    
   }
+  
 
   ## Loading map
 
   # call the server side function
   if (type == "split") {
-    names(shape_list) <- stdnames
+    if (draw.plot) {
+      names(shape_list) <- stdnames
+    }
     covariance <- list()
     sqrt.diag <- list()
     correlation <- list()
@@ -413,7 +466,7 @@ ds.groupcor <- function(
           row.names = NULL
         )
 
-        if (!draw.plot) {
+        if (draw.plot) {
           dplyr::left_join(
             shape_list[[server_name]],
             correlation_data,

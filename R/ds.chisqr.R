@@ -132,7 +132,7 @@
 #'   contingency-table counts are combined across datasources
 #'   before calculating the tests.
 #'
-#' @param draw.plot Logical. If \code{TRUE} (default) and valid
+#' @param draw.plot Logical. If \code{FALSE} (default) and valid
 #'   \code{names_region} values are supplied, returns a choropleth
 #'   map of the chi-squared statistics. If \code{FALSE}, returns
 #'   the results as a data frame.
@@ -250,7 +250,7 @@ ds.chisqr <- function(
   force.nfilter = NULL,
   names_region = NULL,
   split = TRUE,
-  draw.plot = TRUE
+  draw.plot = FALSE
 ) {
   # if no connection login details are provided look for 'connection' objects in the environment
   if (is.null(datasources)) {
@@ -398,46 +398,97 @@ ds.chisqr <- function(
 
   ########################################################
   plot_matrix <- list()
-
-  if (!is.null(names_region) && all(is.character(names_region))) {
-    names_region.valid = TRUE
-
-    if (!split && length(names_region) > 1) {
-      warning(paste0(
-        "more than one region selected for split = ",
-        split,
-        ", using only first names_region to return"
-      ))
-      names_region = names_region[1]
+  
+  # ADDED
+  shape_list <- NULL
+  names_region.valid <- FALSE
+  
+  # CHANGED: retrieve boundaries only when plotting
+  if (draw.plot) {
+    
+    if (is.null(names_region) ||
+        !is.character(names_region) ||
+        length(names_region) == 0L) {
+      
+      warning("Invalid region names, returning the whole table")
+      draw.plot <- FALSE
+      
+    } else if (!requireNamespace("boundr", quietly = TRUE)) {
+      
+      # ADDED: optional dependency check
+      warning(
+        "Package 'boundr' is unavailable. Returning results without plotting.",
+        call. = FALSE
+      )
+      
+      draw.plot <- FALSE
+      
+    } else {
+      
+      if (!split && length(names_region) > 1) {
+        warning(paste0(
+          "more than one region selected for split = ",
+          split,
+          ", using only first names_region to return"
+        ))
+        
+        names_region <- names_region[1]
+      }
+      
+      if (split && length(names_region) != numstudies) {
+        
+        # CHANGED: ensure correct number of regions
+        names_region <- rep(names_region, length.out = numstudies)
+      }
+      
+      # ADDED: handle boundary retrieval failures
+      shape_list <- tryCatch({
+        
+        lapply(names_region, function(region) {
+          boundr::bounds(
+            "lsoa",
+            within_level = "lad",
+            within_names = region,
+            lookup_year = 2011,
+            opts = boundr::boundr_options(resolution = "BFC")
+          ) |>
+            dplyr::select(lsoa11cd, geometry)
+        })
+        
+      }, error = function(e) {
+        
+        warning(
+          paste0(
+            "Unable to retrieve geographical boundaries. ",
+            "Returning results without plotting. ",
+            conditionMessage(e)
+          ),
+          call. = FALSE
+        )
+        
+        NULL
+      })
+      
+      # ADDED
+      if (is.null(shape_list)) {
+        draw.plot <- FALSE
+      } else {
+        names_region.valid <- TRUE
+        
+        if (split) {
+          names(shape_list) <- names(datasources)
+        }
+      }
     }
-
-    if (split && length(names_region) != numstudies) {
-      names_region <- rep(names_region, times = numstudies)
-    }
-
-    shape_list <- lapply(names_region, function(region) {
-      boundr::bounds(
-        "lsoa",
-        within_level = "lad",
-        within_names = region,
-        lookup_year = 2011,
-        opts = boundr::boundr_options(resolution = "BFC")
-      ) |>
-        dplyr::select(lsoa11cd, geometry)
-    })
-  } else {
-    warning("invalid region names, returning the whole table")
-    draw.plot = FALSE
-    names_region.valid = FALSE
   }
-
   stvar.asfactor.calltext <- call("asFactorDS3", stvar)
   stvar.all.levels <- DSI::datashield.aggregate(
     datasources,
     stvar.asfactor.calltext
   )
 
-  if (exists("shape_list")) {
+  if (names_region.valid && !is.null(shape_list)) {
+    
     matched_lsoas <- Map(
       function(stvar_levels, shape) {
         stvar_levels[stvar_levels %in% shape$lsoa11cd]
@@ -445,6 +496,7 @@ ds.chisqr <- function(
       stvar.all.levels,
       shape_list
     )
+    
     stvar.all.levels <- matched_lsoas
   }
 
@@ -1118,9 +1170,11 @@ ds.chisqr <- function(
       row.names = NULL
     )
 
-    if (names_region.valid) {
+    # CHANGED
+    if (draw.plot && names_region.valid) {
       plot_matrix[[1]] <- shape_list[[1]] |>
         dplyr::left_join(results_table, by = "lsoa11cd") |>
+        dplyr::mutate(datasource = "COMBINED") |>
         sf::st_as_sf()
     }
   }
@@ -1208,12 +1262,20 @@ ds.chisqr <- function(
         row.names = NULL
       )
 
-      if (names_region.valid) {
-        plot_matrix[[ns]] <- shape_list[[ns]] |>
+      # CHANGED
+      if (draw.plot && names_region.valid) {
+        
+        plot_matrix[[ns]] <- shape_list[[study.names.valid[ns]]] |>
           dplyr::left_join(results_server, by = "lsoa11cd") |>
+          dplyr::mutate(datasource = study.names.valid[ns]) |>
           sf::st_as_sf()
+        
       } else {
-        results_table <- rbind.data.frame(results_table, results_server)
+        
+        results_table <- rbind.data.frame(
+          results_table,
+          results_server
+        )
       }
     }
     #END ns loop
@@ -1225,14 +1287,9 @@ ds.chisqr <- function(
   }
 
   # Plotting
-  if (!draw.plot && !names_region.valid) {
+  if (!draw.plot || !names_region.valid) {
     return(results_table)
-  } else if (!draw.plot && names_region.valid) {
-    plot.matrix <- do.call(rbind, plot_matrix) |>
-      sf::st_drop_geometry()
-
-    return(plot.matrix)
-  } else if (draw.plot && names_region.valid) {
+  } else {
     plot.matrix <- do.call(rbind, plot_matrix)
 
     plotresult <- ggplot2::ggplot(plot.matrix) +
