@@ -13,6 +13,7 @@ mixed-effects logistic regression models.
 
 This vignettes demonstrates Rukun's analysis using only example data set. Data Preperation is not cover only analysis of the data is shown. 
 
+UPRN level analysis --> Area level outputs
 ## Setup you local opal instance 
 1. Install Docker Desktop and R (if not already installed).
 2. Clone the dsGeospatial and dsGeospatialClient repositories.
@@ -193,7 +194,7 @@ dat$row_id <- seq_len(nrow(dat)) # needs a unique row id
 
 ## Creating project and uploading table.
 
-```{r}
+```{r, include=FALSE}
 library(opalr)
 # creating and uploading table 
 # creating project 
@@ -265,6 +266,7 @@ ds.colnames("D", conns)
 ## Test functions 
 
 ```{r, include=FALSE}
+# set directory to cloned dsGeospatialClient, for local boundary file to work
 library(dsGeospatialClient)
 names_region <- list(c("Liverpool", "Sefton"), c("Liverpool"))
 
@@ -285,9 +287,9 @@ combined_quantile <- ds.summarystat(x = "D$distance_local_greenspace", y = "D$ls
 ```
 
 ```{r, echo=FALSE}
-head(combined_mean)
-head(combined_sd)
-head(combined_quantile)
+print(combined_mean)
+print(combined_sd)
+print(combined_quantile)
 ```
 
 
@@ -312,7 +314,7 @@ combined_chisqr <- ds.chisqr(rvar = "D$sex", cvar = "D$has_asthma",
 
 ```{r, echo=FALSE}
 
-head(combined_chisqr)
+print(combined_chisqr)
 
 ```
 
