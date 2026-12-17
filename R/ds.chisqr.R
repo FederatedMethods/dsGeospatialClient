@@ -412,16 +412,7 @@ ds.chisqr <- function(
       
       warning("Invalid region names, returning the whole table")
       draw.plot <- FALSE
-      
-    } else if (!requireNamespace("boundr", quietly = TRUE)) {
-      
-      # ADDED: optional dependency check
-      warning(
-        "Package 'boundr' is unavailable. Returning results without plotting.",
-        call. = FALSE
-      )
-      
-      draw.plot <- FALSE
+      names_region.valid <- FALSE  # NEW
       
     } else {
       
@@ -436,48 +427,104 @@ ds.chisqr <- function(
       }
       
       if (split && length(names_region) != numstudies) {
-        
-        # CHANGED: ensure correct number of regions
         names_region <- rep(names_region, length.out = numstudies)
       }
       
-      # ADDED: handle boundary retrieval failures
-      shape_list <- tryCatch({
+      # NEW: Initialise shape_list
+      shape_list <- NULL
+      
+      # MODIFIED: Try boundr first
+      if (requireNamespace("boundr", quietly = TRUE)) {
         
-        lapply(names_region, function(region) {
-          boundr::bounds(
-            "lsoa",
-            within_level = "lad",
-            within_names = region,
-            lookup_year = 2011,
-            opts = boundr::boundr_options(resolution = "BFC")
-          ) |>
-            dplyr::select(lsoa11cd, geometry)
+        shape_list <- tryCatch({
+          
+          lapply(names_region, function(region) {
+            boundr::bounds(
+              "lsoa",
+              within_level = "lad",
+              within_names = region,
+              lookup_year = 2011,
+              opts = boundr::boundr_options(resolution = "BFC")
+            ) |>
+              dplyr::select(lsoa11cd, geometry)
+          })
+          
+        }, error = function(e) {
+          
+          warning(
+            "Unable to retrieve geographical boundaries. ",
+            "Trying local boundary file. ",
+            conditionMessage(e),
+            call. = FALSE
+          )
+          
+          NULL
         })
         
-      }, error = function(e) {
+      } else {
         
         warning(
-          paste0(
-            "Unable to retrieve geographical boundaries. ",
-            "Returning results without plotting. ",
-            conditionMessage(e)
-          ),
+          "Package 'boundr' is unavailable. Trying local boundary file.",
           call. = FALSE
         )
         
-        NULL
-      })
+      }
       
-      # ADDED
+      # NEW: Fallback to local boundary file
       if (is.null(shape_list)) {
+        
+        shape_list <- tryCatch({
+          
+          cm_lsoa_sf <- readRDS("cm_lsoa_sf.rds")
+          
+          lapply(names_region, function(region) {
+            
+            shape <- cm_lsoa_sf[
+              cm_lsoa_sf$lad22nm %in% region,
+              c("lsoa11cd", "geometry")
+            ]
+            
+            if (!all(region %in% cm_lsoa_sf$lad22nm) ||
+                nrow(shape) == 0) {
+              stop("Boundaries unavailable for the requested regions.")
+            }
+            
+            shape
+            
+          })
+          
+        }, error = function(e) {
+          
+          warning(
+            "Local boundary retrieval failed. ",
+            conditionMessage(e),
+            call. = FALSE
+          )
+          
+          NULL
+        })
+        
+      }
+      
+      # MODIFIED: Disable plotting only if both methods fail
+      if (is.null(shape_list)) {
+        
+        warning(
+          "Boundaries unavailable. Returning results without plotting.",
+          call. = FALSE
+        )
+        
         draw.plot <- FALSE
+        names_region.valid <- FALSE
+        
       } else {
+        
         names_region.valid <- TRUE
         
         if (split) {
           names(shape_list) <- names(datasources)
         }
+        
       }
     }
   }

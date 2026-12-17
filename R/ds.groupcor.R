@@ -326,17 +326,11 @@ ds.groupcor <- function(
     }
 
     # CHANGED
-    if (!requireNamespace("boundr", quietly = TRUE)) {
-      
-      warning(
-        "Package 'boundr' is unavailable. Returning results without plotting.",
-        call. = FALSE
-      )
-      
-      draw.plot <- FALSE
-      names_region.valid <- FALSE
-      
-    } else {
+    # NEW: Initialise shape_list
+    shape_list <- NULL
+    
+    # MODIFIED: Try boundr first
+    if (requireNamespace("boundr", quietly = TRUE)) {
       
       shape_list <- tryCatch({
         
@@ -356,24 +350,74 @@ ds.groupcor <- function(
       }, error = function(e) {
         
         warning(
-          paste0(
-            "Unable to retrieve geographical boundaries. ",
-            "Returning results without plotting. ",
-            conditionMessage(e)
-          ),
+          "Unable to retrieve geographical boundaries. ",
+          "Trying local boundary file. ",
+          conditionMessage(e),
           call. = FALSE
         )
         
         NULL
       })
       
-      if (is.null(shape_list)) {
-        draw.plot <- FALSE
-        names_region.valid <- FALSE
-      }
+    } else {
+      
+      warning(
+        "Package 'boundr' is unavailable. Trying local boundary file.",
+        call. = FALSE
+      )
+      
     }
     
-  } else if (draw.plot) {  # CHANGED
+    # NEW: Fallback to local boundary file
+    if (is.null(shape_list)) {
+      
+      shape_list <- tryCatch({
+        
+        cm_lsoa_sf <- readRDS("cm_lsoa_sf.rds")
+        
+        lapply(names_region, function(region) {
+          
+          shape <- cm_lsoa_sf[
+            cm_lsoa_sf$lad22nm %in% region,
+            c("lsoa11cd", "geometry")
+          ]
+          
+          if (!all(region %in% cm_lsoa_sf$lad22nm) ||
+              nrow(shape) == 0) {
+            stop("Boundaries unavailable for the requested regions.")
+          }
+          
+          shape
+          
+        })
+        
+      }, error = function(e) {
+        
+        warning(
+          "Local boundary retrieval failed. ",
+          conditionMessage(e),
+          call. = FALSE
+        )
+        
+        NULL
+      })
+      
+    }
+    
+    # MODIFIED: Disable plotting only if both methods fail
+    if (is.null(shape_list)) {
+      
+      warning(
+        "Boundaries unavailable. Returning results without plotting.",
+        call. = FALSE
+      )
+      
+      draw.plot <- FALSE
+      names_region.valid <- FALSE
+      
+    }
+    
+  } else if (draw.plot) {
     
     warning("invalid region names/format, returning the whole table")
     draw.plot <- FALSE

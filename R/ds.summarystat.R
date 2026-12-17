@@ -311,42 +311,69 @@ ds.summarystat <- function(
     }
 
 # NEW: Check whether boundr is available
-if (!requireNamespace("boundr", quietly = TRUE)) {
-  warning(
-    "Package 'boundr' is unavailable. Returning summary statistics."
-  )
-  draw.plot <- FALSE
-  names_region.valid <- FALSE
-} else {
-  
-  # MODIFIED: Handle boundary retrieval errors
-  shape_list <- tryCatch(
-    lapply(names_region, function(region) {
-      boundr::bounds(
-        "lsoa",
-        within_level = "lad",
-        within_names = region,
-        lookup_year = 2011,
-        opts = boundr::boundr_options(resolution = "BFC")
-      ) |>
-        dplyr::select(lsoa11cd, geometry)
-    }),
-    error = function(e) {
-      warning(
-        "Boundary retrieval failed: ",
-        conditionMessage(e),
-        ". Returning summary statistics."
+    # Initialise shape_list
+    shape_list <- NULL
+    
+    # Try retrieving boundaries using boundr
+    if (requireNamespace("boundr", quietly = TRUE)) {
+      shape_list <- tryCatch(
+        lapply(names_region, function(region) {
+          boundr::bounds(
+            "lsoa",
+            within_level = "lad",
+            within_names = region,
+            lookup_year = 2011,
+            opts = boundr::boundr_options(resolution = "BFC")
+          ) |>
+            dplyr::select(lsoa11cd, geometry)
+        }),
+        error = function(e) {
+          warning(
+            "Boundary retrieval failed: ",
+            conditionMessage(e),
+            ". Trying local boundary file."
+          )
+          NULL
+        }
       )
-      NULL
+    } else {
+      warning("Package 'boundr' is unavailable. Trying local boundary file.")
     }
-  )
-  
-  # NEW: Disable plotting if boundary retrieval fails
-  if (is.null(shape_list)) {
-    draw.plot <- FALSE
-    names_region.valid <- FALSE
-  }
-}
+    
+    # NEW: Fallback to locally stored boundaries
+    if (is.null(shape_list)) {
+      shape_list <- tryCatch({
+        
+        cm_lsoa_sf <- readRDS("cm_lsoa_sf.rds")
+        
+        lapply(names_region, function(region) {
+          shape <- cm_lsoa_sf[
+            cm_lsoa_sf$lad22nm %in% region,
+            c("lsoa11cd", "geometry")
+          ]
+          
+          if (nrow(shape) == 0) {
+            stop("No boundaries found for the requested regions.")
+          }
+          
+          shape
+        })
+        
+      }, error = function(e) {
+        warning(
+          "Local boundary retrieval failed: ",
+          conditionMessage(e)
+        )
+        NULL
+      })
+    }
+    
+    # Disable plotting if both approaches fail
+    if (is.null(shape_list)) {
+      warning("Boundaries unavailable. Returning summary statistics.")
+      draw.plot <- FALSE
+      names_region.valid <- FALSE
+    }
     q.names <- c(
       "5th_Quantile",
       "10th_Quantile",

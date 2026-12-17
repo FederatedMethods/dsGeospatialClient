@@ -67,7 +67,8 @@ docker restart docker-rock-geospatial-1
 
 ```{r, eval=FALSE}
 ## Install the client package separately in local machine
-devtools::install("dsGeospatialClient")
+## navigate to the cloned dsGeospatialClient 
+devtools::install()
 ```
 
 ## Create example data set.
@@ -263,37 +264,58 @@ ds.colnames("D", conns)
 
 ## Test functions 
 
-```{r}
+```{r, include=FALSE}
 library(dsGeospatialClient)
 names_region <- list(c("Liverpool", "Sefton"), c("Liverpool"))
 
-ds.summarystat(x = "D$has_asthma", y = "D$lsoa11cd", 
-               type='combine', do.checks=FALSE, 
-               draw.plot = TRUE, names_region = names_region, 
-               metric = "Mean", datasources=conns)
+combined_mean <- ds.summarystat(x = "D$has_asthma", y = "D$lsoa11cd", 
+                                type='combine', do.checks=FALSE, 
+                                draw.plot = TRUE, names_region = names_region, 
+                                metric = "Mean", datasources=conns)
 
-ds.summarystat(x = "D$has_asthma", y = "D$lsoa11cd", 
-               type='combine', do.checks=FALSE, 
-               draw.plot = TRUE, names_region = names_region, 
-               metric = "SD", datasources=conns)
+combined_sd <- ds.summarystat(x = "D$has_asthma", y = "D$lsoa11cd", 
+                              type='combine', do.checks=FALSE, 
+                              draw.plot = TRUE, names_region = names_region, 
+                              metric = "SD", datasources=conns)
 
-ds.summarystat(x = "D$distance_local_greenspace", y = "D$lsoa11cd", 
-               type='combine', do.checks=FALSE, 
-               draw.plot = TRUE, names_region = names_region, 
-               metric = "5th_Quantile", datasources=conns)
+combined_quantile <- ds.summarystat(x = "D$distance_local_greenspace", y = "D$lsoa11cd", 
+                                    type='combine', do.checks=FALSE, 
+                                    draw.plot = TRUE, names_region = names_region, 
+                                    metric = "5th_Quantile", datasources=conns)
+```
+
+```{r, echo=FALSE}
+head(combined_mean)
+head(combined_sd)
+head(combined_quantile)
 ```
 
 
-```{r}
+```{r, include=FALSE}
 
-ds.groupcor(x = "D$has_asthma", y = "D$distance_local_greenspace", 
-            index = "D$lsoa11cd", datasources = conns, type = "split", 
-            names_region = names_region)
-```
-
-```{r}
-ds.chisqr(rvar = "D$sex", cvar = "D$has_asthma", stvar = "D$lsoa11cd",
-  names_region = "Liverpool", split = FALSE, draw.plot = TRUE, datasources = conns
-)
+corr_split <- ds.groupcor(x = "D$has_asthma", y = "D$distance_local_greenspace", 
+                          index = "D$lsoa11cd", datasources = conns, 
+                         type = "split", names_region = names_region)
 
 ```
+
+```{r, echo=FALSE}
+head(corr_split)
+```
+
+```{r, include=FALSE}
+combined_chisqr <- ds.chisqr(rvar = "D$sex", cvar = "D$has_asthma", 
+                             stvar = "D$lsoa11cd", 
+                             names_region = "Liverpool", split = FALSE, 
+                             draw.plot = TRUE, datasources = conns)
+```
+
+```{r, echo=FALSE}
+
+head(combined_chisqr)
+
+```
+
+
+
+
