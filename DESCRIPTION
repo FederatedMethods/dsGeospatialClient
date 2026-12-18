@@ -14,7 +14,8 @@ Depends: R (>= 4.0.0)
 Imports: cli,
         methods,
         ggplot2,
-        data.table
+        data.table,
+        DSI
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Suggests: 

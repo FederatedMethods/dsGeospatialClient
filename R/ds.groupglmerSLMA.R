@@ -344,7 +344,7 @@ ds.groupglmerSLMA <- function(formula=NULL, offset=NULL, weights=NULL, combine.w
     DSI::datashield.assign(datasources, newobj, calltext.2)
     
   }
-  browser()
+ 
   study.summary <- datashield.aggregate(datasources, calltext)
   
   

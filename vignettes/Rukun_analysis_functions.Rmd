@@ -276,11 +276,15 @@ ds.colnames("D", conns)
 ## 1.Study population characteristics
 
 
-```{r, include=FALSE}
+```{r, echo=TRUE, results='hide', warning=FALSE, message=FALSE, fig.show='hide'}
 # set directory to cloned dsGeospatialClient, for local boundary file to work
 library(dsGeospatialClient)
 names_region <- list(c("Liverpool", "Sefton"), c("Liverpool"))
 
+```
+
+
+```{r, echo=TRUE, results='hide', warning=FALSE, message=FALSE}
 combined_mean <- ds.summarystat(x = "D$has_asthma", y = "D$lsoa11cd", 
                                 type='combine', do.checks=FALSE, 
                                 draw.plot = TRUE, names_region = names_region, 
@@ -297,14 +301,14 @@ combined_quantile <- ds.summarystat(x = "D$distance_local_greenspace", y = "D$ls
                                     metric = "5th_Quantile", datasources=conns)
 ```
 
-```{r, echo=FALSE}
+```{r, eval=FALSE}
 print(combined_mean)
 print(combined_sd)
 print(combined_quantile)
 ```
 
 
-```{r, include=FALSE}
+```{r, echo=TRUE, results='hide', warning=FALSE, message=FALSE}
 
 corr_split <- ds.groupcor(x = "D$has_asthma", y = "D$distance_local_greenspace", 
                           index = "D$lsoa11cd", datasources = conns, 
@@ -316,14 +320,14 @@ corr_split <- ds.groupcor(x = "D$has_asthma", y = "D$distance_local_greenspace",
 head(corr_split)
 ```
 
-```{r, include=FALSE}
+```{r, echo=TRUE, results='hide', warning=FALSE, message=FALSE}
 combined_chisqr <- ds.chisqr(rvar = "D$sex", cvar = "D$has_asthma", 
                              stvar = "D$lsoa11cd", 
                              names_region = "Liverpool", split = FALSE, 
                              draw.plot = TRUE, datasources = conns)
 ```
 
-```{r, echo=FALSE}
+```{r, eval=FALSE}
 
 print(combined_chisqr)
 
@@ -333,9 +337,9 @@ print(combined_chisqr)
 
 #### Is greenspace distance associated with asthma?
 
-This is a function from dsbase.
 
-```{r, include=FALSE}
+
+```{r, echo=TRUE, results='hide',  warning=FALSE, message=FALSE}
 
 result <- ds.groupglm(
     formula = has_asthma ~ distance_local_greenspace,
@@ -350,5 +354,18 @@ result <- ds.groupglm(
 ```{r}
 # coeff for one lsoa
 result[[1]]$coefficients
+```
+
+
+Is greenspace associated with asthma after accounting for LSOA clustering?
+Is distance to local greenspace associated with the probability of having asthma, while allowing baseline asthma risk to differ between LSOAs?
+This is a function from dsbase which is based on glmer: a function from package lme4.
+
+```{r, eval=FALSE}
+result <- ds.glmerSLMA(formula="has_asthma ~ distance_local_greenspace + (1 | lsoa11cd)",
+             family="binomial",
+             dataName = "D",
+             datasources=conns[1]
+             )
 ```
 

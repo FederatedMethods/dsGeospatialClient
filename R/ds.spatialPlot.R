@@ -196,7 +196,7 @@ ds.spatialPlot <- function(
   
   if (shape == "point") {
     
-    if (statistic == "status") {
+    if (statistic %in% c("status","risk") ) {
       
   p <- map_base() +
     geom_point(data = cases, aes(x, y, colour = "case"), shape = 17, size = 2.2) +

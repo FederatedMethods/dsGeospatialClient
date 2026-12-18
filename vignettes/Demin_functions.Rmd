@@ -6,6 +6,8 @@ date: "2026-12-17"
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
+library(dsGeospatialClient)
+library(ggplot2)
 ```
 
 ## Upload gridded Data to Your Local Opal Instance
@@ -13,6 +15,234 @@ To upload the Merseyside demonstration data to your local Opal instance, follow 
 1. Clone the Merseyside Demo repository https://github.com/Healthy-Urban-Places/Merseyside-Demo-National-Grid/tree/main
 2. Source 99_upload_data_to_opal.R , do this once, next time to login and assign 
 resources just execute lines after line 186 (https://github.com/Healthy-Urban-Places/Merseyside-Demo-National-Grid/blob/main/99_upload_data_to_opal.R#L186) 
+
+```{r, include=FALSE}
+# lines after 186 mentioned above
+project <- "GROVE"
+SERVER <- "http://localhost:8880"
+## Credentials for `dsuser`
+DSUSERPASS <- "password"
+
+## 2.1 Connect ----
+## Needed to define the OpalDriver class in the current environment
+DSOpal::Opal()
+builder <- DSI::newDSLoginBuilder()
+builder$append(
+  server = "mersey-demo",
+  url = SERVER,
+  user = "administrator",
+  password = DSUSERPASS,
+  driver = "OpalDriver",
+  profile = "ds-geospatial"
+)
+
+logindata <- builder$build()
+conns <- DSI::datashield.login(logins = logindata)
+
+## 2.2 Check the available objects ----
+dsBaseClient::ds.ls(datasources = conns["mersey-demo"])
+
+## 2.3 Assign the cells object ----
+# `cells` becomes a local DataSHIELD symbol representing the R object
+# previously provisioned to Opal as the `cells` resource.
+DSI::datashield.assign.resource(
+  conns,
+  symbol = "cells",
+  resource = paste0(project, ".", "cells")
+)
+
+## 2.4 Assign the distance matrix ----
+# `D` becomes a local DataSHIELD symbol representing the sparse
+# Matrix::dgCMatrix object stored in the `D` resource.
+DSI::datashield.assign.resource(
+  conns,
+  symbol = "D",
+  resource = paste0(project, ".", "D_5km")
+)
+
+## 2.5 Assign the neighbour weights -----
+# `W` becomes a local DataSHIELD symbol representing the list containing:
+#
+#   W$band800
+#   W$knn10
+#   W$idw2km
+#
+# as created by `make_listw()`.
+DSI::datashield.assign.resource(
+  conns,
+  symbol = "W",
+  resource = paste0(project, ".", "W_D_5km")
+)
+
+## 2.5 Assign server -----
+
+DSI::datashield.assign.resource(
+  conns,
+  symbol = "pos_resource",
+  resource = "GROVE.pos"
+)
+
+DSI::datashield.assign.expr(
+  conns,
+  symbol = "pos_object",
+  expr = quote(as.resource.object(pos_resource))
+)
+# Assign mapping
+DSI::datashield.assign.resource(
+  conns,
+  symbol = "mapping_resource",
+  resource = "GROVE.mapping"
+)
+
+DSI::datashield.assign.expr(
+  conns,
+  symbol = "mapping_object",
+  expr = quote(as.resource.object(mapping_resource))
+  
+)
+# Assign basemap
+DSI::datashield.assign.resource(
+  conns,
+  symbol = "basemap_resource",
+  resource = "GROVE.basemap"
+)
+
+DSI::datashield.assign.expr(
+  conns,
+  symbol = "basemap_object",
+  expr = quote(as.resource.object(basemap_resource))
+  
+)
+# Assign study
+DSI::datashield.assign.resource(
+  conns,
+  symbol = "study1_resource",
+  resource = "GROVE.study1"
+)
+
+DSI::datashield.assign.expr(
+  conns,
+  symbol = "study1_object",
+  expr = quote(as.resource.object(study1_resource))
+  
+)
+DSI::datashield.assign.resource(
+  conns,
+  symbol = "study2_resource",
+  resource = "GROVE.study2"
+)
+
+DSI::datashield.assign.expr(
+  conns,
+  symbol = "study2_object",
+  expr = quote(as.resource.object(study2_resource))
+  
+)
+
+DSI::datashield.assign.resource(
+  conns,
+  symbol = "study3_resource",
+  resource = "GROVE.study2"
+)
+
+DSI::datashield.assign.expr(
+  conns,
+  symbol = "study3_object",
+  expr = quote(as.resource.object(study2_resource))
+  
+)
+## 2.6 Check the resulting symbols ----
+dsBaseClient::ds.ls(datasources = conns["mersey-demo"])
+
+## 2.7 Verify mapped objects ----
+dsBaseClient::ds.class(x = "cells", datasources = conns["mersey-demo"])
+dsBaseClient::ds.class(x = "D", datasources = conns["mersey-demo"])
+dsBaseClient::ds.class(x = "W", datasources = conns["mersey-demo"])
+
+DSI::datashield.assign.expr(
+  conns,
+  symbol = "D_object",
+  expr = quote(as.resource.object(D))
+)
+
+## 2.8 Materialise arbitrary R objects ----
+DSI::datashield.assign.resource(
+  conns,
+  symbol = "cells_resource",
+  resource = paste0(project, ".cells")
+)
+
+DSI::datashield.assign.expr(
+  conns,
+  symbol = "cells_object",
+  expr = quote(as.resource.object(cells_resource))
+)
+
+# check for any errors
+DSI::datashield.errors()
+
+# check the classes of the new objects
+dsBaseClient::ds.class(
+  x = "cells_object",
+  datasources = conns["mersey-demo"]
+)
+
+dsBaseClient::ds.colnames(
+  x = "cells_object",
+  datasources = conns["mersey-demo"]
+)
+
+## 2.9 Map specific columns ----
+DSI::datashield.assign.expr(
+  conns,
+  symbol = "obesity_qof_2024_25",
+  expr = quote(cells_object$obesity_qof_2024_25)
+)
+
+DSI::datashield.assign.expr(
+  conns,
+  symbol = "dist_food_fastfood",
+  expr = quote(cells_object$dist_food_fastfood)
+)
+
+# check for any errors
+DSI::datashield.errors()
+
+dsBaseClient::ds.class("obesity_qof_2024_25", conns["mersey-demo"])
+dsBaseClient::ds.summary("obesity_qof_2024_25", conns["mersey-demo"])
+dsBaseClient::ds.class("dist_food_fastfood", conns["mersey-demo"])
+dsBaseClient::ds.summary("dist_food_fastfood", conns["mersey-demo"])
+
+DSI::datashield.assign.expr(
+  conns,
+  symbol = "W_object",
+  expr = quote(as.resource.object(W))
+)
+dsBaseClient::ds.class(
+  "W_object",
+  datasources = conns["mersey-demo"]
+)
+DSI::datashield.assign.expr(
+  conns,
+  symbol = "W_band800",
+  expr = quote(W_object$band800)
+)
+DSI::datashield.assign.expr(
+  conns,
+  symbol = "W_knn10",
+  expr = quote(W_object$knn10)
+)
+DSI::datashield.assign.expr(
+  conns,
+  symbol = "W_idw2km",
+  expr = quote(W_object$idw2km)
+)
+
+dsBaseClient::ds.class("W_band800", conns["mersey-demo"])
+dsBaseClient::ds.class("W_knn10", conns["mersey-demo"])
+dsBaseClient::ds.class("W_idw2km", conns["mersey-demo"])
+
+```
 
 ## Verify the uploaded data
 Once the script finishes:
@@ -22,7 +252,10 @@ Once the script finishes:
 4. Verify that the expected tables and resources have been created.
 
 ## Run functions 
-```{r}
+Global and residual spatial autocorrelation (Moran’s I)
+```{r, echo=TRUE,warning=FALSE, message=FALSE}
+
+
 ds.moransI(
   x = "obesity_qof_2024_25",
   listw = "W_band800",
@@ -31,43 +264,51 @@ ds.moransI(
 )
 ```
 
-```{r}
+Endogenous or residual dependence
+```{r,echo=TRUE,warning=FALSE, message=FALSE}
 
 ds.lagsarlm(obesity_qof_2024_25 ~ dist_food_fastfood + obesity_qof_2023_24,
             data = "cells_object", listw = "W_band800", datasources = conns)
 
 ```
 
-
-```{r}
+Spatial lag of X (SLX) models
+```{r, echo=TRUE, warning=FALSE, message=FALSE}
 ds.lmSLX(obesity_qof_2024_25 ~ dist_food_fastfood + obesity_qof_2023_24,
             data = "cells_object", listw = "W_band800", datasources = conns)
 ```
 
-
-```{r}
+Geographically weighted regression 
+```{r, echo=TRUE, warning=FALSE, message=FALSE}
 ds.gwrbasic(obesity_qof_2024_25 ~ dist_food_fastfood, 
             data = "cells_object", dMat = NULL, datasources= conns)
 
 ```
 
-```{r}
+Distance-decaying residual correlation
+```{r, echo=TRUE, warning=FALSE, message=FALSE, eval=FALSE}
 ds.conleyreg(formula = obesity_qof_2024_25 ~ dist_food_fastfood,
              data = "cells_object", dist_cutoff = 1000, datasources = conns)
 ```
 
-```{r}
+Space + time dependence
+```{r, echo=TRUE, warning=FALSE, message=FALSE}
 ds.splm(formula = obesity_qof_2024_25 ~ dist_food_fastfood,
         data = "cells_object", datasources = conns)
 ```
 
-```{r}
+Residual spatial structure
+```{r,  echo=TRUE, warning=FALSE, message=FALSE}
 ds.weigen(x = "cells_object", datasources=conns)
 
 
 ```
 
-```{r}
+## Spatial visualisation
+
+Risk surface
+```{r, echo=TRUE, warning=FALSE, message=FALSE}
+library(ggplot2)
 ds.spatialPlot(
   D = "D_object",
   study = "study1_object",
@@ -89,95 +330,49 @@ ds.spatialPlot(
 ```
 
 
+Point plot
 
-
-```{r}
-ds.spatialPlot(
-  D = "D_object",
-  study = "study1_object",
-  mapping = "mapping_object",
-  pos = "pos_object",
-  basemap = "basemap_object",
-  area = "east",
-  case_var = "case",
-  h = 800,
-  statistic = "status",
-  shape = "point",
-  min_count = 5,
-  xmin = 334000,
-  ymin = 388500,
-  xmax = 339000,
-  ymax = 393500,
-  datasources = conns
-)
-
+```{r, echo=TRUE, warning=FALSE, message=FALSE}
 
 ds.spatialPlot(
-  D = "D_object",
-  study = "study1_object",
-  mapping = "mapping_object",
-  pos = "pos_object",
-  basemap = "basemap_object",
-  area = "east",
-  case_var = "case",
-  h = 800,
-  statistic = "risk",
-  shape = "surface",
-  min_count = 5,
-  xmin = 334000,
-  ymin = 388500,
-  xmax = 339000,
-  ymax = 393500,
-  datasources = conns
+    D = "D_object",
+    study = "study1_object",
+    mapping = "mapping_object",
+    pos = "pos_object",
+    basemap = "basemap_object",
+    area = "east",
+    case_var = "case",
+    h = 800,
+    statistic = "risk",
+    shape = "point",
+    min_count = 5,
+    xmin = 334000,
+    ymin = 388500,
+    xmax = 339000,
+    ymax = 393500,
+    datasources = conns
 )
+```
 
-
-
-
+ Hexagon plot
+```{r, echo=TRUE, warning=FALSE, message=FALSE, eval=FALSE}
 
 ds.spatialPlot(
-  D = "D_object",
-  study = "study1_object",
-  mapping = "mapping_object",
-  pos = "pos_object",
-  basemap = "basemap_object",
-  area = "east",
-  case_var = "case",
-  h = 800,
-  statistic = "risk",
-  shape = "surface",
-  min_count = 5,
-  xmin = 334000,
-  ymin = 388500,
-  xmax = 339000,
-  ymax = 393500,
-  datasources = conns
+    D = "D_object",
+    study = "study1_object",
+    mapping = "mapping_object",
+    pos = "pos_object",
+    basemap = "basemap_object",
+    area = "east",
+    case_var = "case",
+    h = 500,
+    statistic = "prevalence",
+    shape = "hexagon",
+    min_count = 5,
+    xmin = 334000,
+    ymin = 388500,
+    xmax = 339000,
+    ymax = 393500,
+    datasources = conns
 )
-
-
-
-
-ds.spatialPlot(
-  D = "D_object",
-  study = "study1_object",
-  mapping = "mapping_object",
-  pos = "pos_object",
-  basemap = "basemap_object",
-  area = "east",
-  case_var = "case",
-  h = 800,
-  statistic = "risk",
-  shape = "surface",
-  min_count = 5,
-  xmin = 334000,
-  ymin = 388500,
-  xmax = 339000,
-  ymax = 393500,
-  datasources = conns
-)
-
-
-
-
-
 ```
