@@ -20,9 +20,9 @@ pak::pak("FederatedMethods/dsGeospatial")
 ## Example
 
 See the vignettes below to use the functions
-[Rukuns_function.md](https://github.com/FederatedMethods/dsGeospatialClient/blob/main/vignettes/Rukun_analysis_functions.md)
-
-[Demins_function.md](https://github.com/FederatedMethods/dsGeospatialClient/blob/main/vignettes/Demin_functions.md)
+1> [Rukuns_function.md](https://github.com/FederatedMethods/dsGeospatialClient/blob/main/vignettes/Rukun_analysis_functions.md)
+\\
+2> [Demins_function.md](https://github.com/FederatedMethods/dsGeospatialClient/blob/main/vignettes/Demin_functions.md)
 
 ## Overview
 
