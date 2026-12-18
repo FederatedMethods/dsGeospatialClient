@@ -17,6 +17,12 @@ You can install the development version of dsGeospatial from
 # install.packages("pak")
 pak::pak("FederatedMethods/dsGeospatial")
 ```
+## Example
+
+See the vignettes below to use the functions
+[Rukuns_function.md](https://github.com/FederatedMethods/dsGeospatialClient/blob/main/vignettes/Rukun_analysis_functions.md)
+
+[Demins_function.md](https://github.com/FederatedMethods/dsGeospatialClient/blob/main/vignettes/Demin_functions.md)
 
 ## Overview
 
@@ -74,11 +80,6 @@ Current and planned functionality includes:
 - Privacy-preserving disclosure controls
 - Compatible with Opal, Armadillo and DSLite environments
 
-## Example
-
-See vignettes below to use the functions
-[Rukuns_function.md](https://github.com/FederatedMethods/dsGeospatialClient/blob/main/vignettes/Rukun_analysis_functions.md)
-[Demins_function.md]https://github.com/FederatedMethods/dsGeospatialClient/blob/main/vignettes/Demin_functions.md
 
 
 ## Privacy and disclosure protection
