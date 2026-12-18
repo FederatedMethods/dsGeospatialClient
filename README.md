@@ -18,6 +18,7 @@ You can install the development version of dsGeospatial from
 pak::pak("FederatedMethods/dsGeospatial")
 ```
 ## Example
+See the vignettes below for examples of how to use the functions:
 
 1. [Rukun's analysis functions](https://github.com/FederatedMethods/dsGeospatialClient/blob/main/vignettes/Rukun_analysis_functions.md)
 2. [Demin's analysis functions](https://github.com/FederatedMethods/dsGeospatialClient/blob/main/vignettes/Demin_functions.md)
