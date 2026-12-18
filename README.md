@@ -6,7 +6,7 @@
 **Privacy-preserving geospatial visualisation and analysis for health
 and environmental data in DataSHIELD**
 
-The goal of dsGeospatial is to …
+
 
 ## Installation
 
@@ -76,12 +76,10 @@ Current and planned functionality includes:
 
 ## Example
 
-This is a basic example which shows you how to solve a common problem:
+See vignettes below to use the functions
+[Rukuns_function.md](https://github.com/FederatedMethods/dsGeospatialClient/blob/main/vignettes/Rukun_analysis_functions.md)
+[Demins_function.md]https://github.com/FederatedMethods/dsGeospatialClient/blob/main/vignettes/Demin_functions.md
 
-``` r
-library(dsGeospatial)
-## basic example code
-```
 
 ## Privacy and disclosure protection
 
