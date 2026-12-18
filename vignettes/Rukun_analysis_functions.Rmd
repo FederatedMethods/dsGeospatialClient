@@ -301,7 +301,7 @@ combined_quantile <- ds.summarystat(x = "D$distance_local_greenspace", y = "D$ls
                                     metric = "5th_Quantile", datasources=conns)
 ```
 
-```{r, eval=FALSE}
+```{r, echo=FALSE}
 print(combined_mean)
 print(combined_sd)
 print(combined_quantile)
@@ -327,7 +327,7 @@ combined_chisqr <- ds.chisqr(rvar = "D$sex", cvar = "D$has_asthma",
                              draw.plot = TRUE, datasources = conns)
 ```
 
-```{r, eval=FALSE}
+```{r, echo=FALSE}
 
 print(combined_chisqr)
 
