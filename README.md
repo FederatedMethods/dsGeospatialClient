@@ -19,11 +19,8 @@ pak::pak("FederatedMethods/dsGeospatial")
 ```
 ## Example
 
-See the vignettes below to use the functions
-1> [Rukuns_function.md](https://github.com/FederatedMethods/dsGeospatialClient/blob/main/vignettes/Rukun_analysis_functions.md)
-\\
-2> [Demins_function.md](https://github.com/FederatedMethods/dsGeospatialClient/blob/main/vignettes/Demin_functions.md)
-
+1. [Rukun's analysis functions](https://github.com/FederatedMethods/dsGeospatialClient/blob/main/vignettes/Rukun_analysis_functions.md)
+2. [Demin's analysis functions](https://github.com/FederatedMethods/dsGeospatialClient/blob/main/vignettes/Demin_functions.md)
 ## Overview
 
 **dsGeospatial** is a DataSHIELD package that provides federated methods
